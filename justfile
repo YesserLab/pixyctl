@@ -3,6 +3,12 @@
 cxx      := "clang++"
 std      := "-std=c++23"
 warn     := "-Wall -Wextra"
+# Aggressive, portable release optimization. -O3 + full LTO, with per-function/data sections that
+# the linker then garbage-collects; NDEBUG drops asserts. (No -march=native: packages must run on
+# any x86-64 host.) LTO objects go into the archive with llvm-ar so their bitcode links cleanly.
+opt      := "-O3 -flto -ffunction-sections -fdata-sections -fno-plt -DNDEBUG"
+ldopt    := "-fuse-ld=lld -flto -Wl,--gc-sections -Wl,-O2 -Wl,--as-needed -s"
+ar       := "llvm-ar"
 sdtraydir := "third_party/sdtray"
 incs     := "-Isrc -I" + sdtraydir + "/lib/include -I" + sdtraydir + "/third_party"
 sdbus    := `pkg-config --cflags --libs libsystemd`
@@ -17,14 +23,14 @@ default:
 # Build the vendored sdtray static library from the submodule.
 lib:
     mkdir -p {{builddir}}
-    {{cxx}} {{std}} {{warn}} {{threads}} {{incs}} -c {{sdtraydir}}/lib/Tray.cpp -o {{builddir}}/Tray.o
-    {{cxx}} {{std}} {{incs}} -w -c {{sdtraydir}}/lib/StbImage.cpp -o {{builddir}}/StbImage.o
-    ar rcs {{builddir}}/libsdtray.a {{builddir}}/Tray.o {{builddir}}/StbImage.o
+    {{cxx}} {{std}} {{warn}} {{opt}} {{threads}} {{incs}} -c {{sdtraydir}}/lib/Tray.cpp -o {{builddir}}/Tray.o
+    {{cxx}} {{std}} {{opt}} {{incs}} -w -c {{sdtraydir}}/lib/StbImage.cpp -o {{builddir}}/StbImage.o
+    {{ar}} rcs {{builddir}}/libsdtray.a {{builddir}}/Tray.o {{builddir}}/StbImage.o
 
 # Build the pixyctl tray application into build/pixyctl.
 build: lib
-    {{cxx}} {{std}} {{warn}} {{threads}} {{incs}} src/Camera.cpp src/Main.cpp \
-        -o {{builddir}}/pixyctl {{builddir}}/libsdtray.a {{sdbus}}
+    {{cxx}} {{std}} {{warn}} {{opt}} {{threads}} {{incs}} src/Camera.cpp src/Main.cpp \
+        -o {{builddir}}/pixyctl {{builddir}}/libsdtray.a {{sdbus}} {{ldopt}}
 
 # Build and run the application.
 run: build
