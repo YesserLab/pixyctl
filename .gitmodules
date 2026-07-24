@@ -1,0 +1,3 @@
+[submodule "third_party/sdtray"]
+	path = third_party/sdtray
+	url = git@github.com:YesserLab/sdtray.git

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Pixy Control
+GenericName=Webcam Control
+Comment=Tray control for the eMeet Pixy webcam (PTZ, tracking, audio)
+Exec=pixyctl
+Icon=camera-web
+Terminal=false
+Categories=Utility;Video;
+Keywords=webcam;camera;pixy;emeet;ptz;pan;tilt;zoom;
+StartupNotify=false

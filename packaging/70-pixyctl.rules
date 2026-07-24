@@ -1,0 +1,6 @@
+# eMeet Pixy (USB 328f:00c0) — grant the active desktop user access to both control planes so
+# pixyctl runs without root: the UVC video node (V4L2 pan/tilt/zoom) and the proprietary HID
+# interface (tracking, gesture, audio, auto-privacy). TAG+="uaccess" hands access to the user of
+# the current login session; the GROUP/MODE fallback covers seats without systemd-logind.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", TAG+="uaccess", GROUP="video", MODE="0660"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="328f", ATTRS{idProduct}=="00c0", TAG+="uaccess", GROUP="video", MODE="0660"

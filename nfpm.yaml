@@ -1,0 +1,40 @@
+# nfpm packaging manifest for pixyctl. Build all packages with `just package` (which sets
+# $VERSION); nfpm expands the ${...} references below from the environment.
+name: pixyctl
+arch: amd64
+platform: linux
+version: ${VERSION}
+version_schema: semver
+section: utils
+priority: optional
+maintainer: "Yesser Labania <yesser.labania@tensordyne.ai>"
+description: |
+  System-tray control for the eMeet Pixy webcam.
+  Drives pan/tilt/zoom over V4L2 and the proprietary tracking, gesture, audio and
+  auto-privacy features over HID — natively, with no external tools.
+vendor: "YesserLab"
+homepage: "https://github.com/YesserLab/pixyctl"
+license: "MIT"
+
+# Runtime dependency: libsystemd (sd-bus). The package name differs per distro.
+depends:
+  - libsystemd0
+
+contents:
+  - src: build/pixyctl
+    dst: /usr/bin/pixyctl
+  - src: packaging/pixyctl.desktop
+    dst: /usr/share/applications/pixyctl.desktop
+  - src: packaging/70-pixyctl.rules
+    dst: /usr/lib/udev/rules.d/70-pixyctl.rules
+
+scripts:
+  postinstall: packaging/postinstall.sh
+
+overrides:
+  rpm:
+    depends:
+      - systemd-libs
+  archlinux:
+    depends:
+      - systemd
